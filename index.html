@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open-Source License & Compliance Checker</title>
+  <link href="https://jsdelivr.net" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <header class="mb-4 pb-3 border-bottom">
+      <h1 class="h3 fw-bold text-primary">Open-Source License & Compliance Checker</h1>
+      <p class="text-muted mb-0">Detect licensing risks (MIT/Apache vs. BSL/SSPL), verify 2026 security readiness, and generate a minimal JSON SBOM.</p>
+    </header>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h5 card-title mb-3">Repository Metadata</h2>
+            <div id="errorAlert" class="alert alert-danger d-none" role="alert"></div>
+
+            <form id="checkerForm" novalidate>
+              <div class="mb-3">
+                <label for="repoName" class="form-label fw-semibold">Repository Name or GitHub URL *</label>
+                <input type="text" class="form-control" id="repoName" placeholder="e.g. octocat/hello-world or https://github.com" required />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Present Root Files</label>
+                <div class="form-check">
+                  <input class="form-check-input file-check" type="checkbox" value="LICENSE" id="fileLicense" checked />
+                  <label class="form-check-label" for="fileLicense">LICENSE</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input file-check" type="checkbox" value="README.md" id="fileReadme" checked />
+                  <label class="form-check-label" for="fileReadme">README.md</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input file-check" type="checkbox" value="SECURITY.md" id="fileSecurity" />
+                  <label class="form-check-label" for="fileSecurity">SECURITY.md (2026 Vulnerability Disclosure)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input file-check" type="checkbox" value="CONTRIBUTING.md" id="fileContributing" />
+                  <label class="form-check-label" for="fileContributing">CONTRIBUTING.md</label>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label for="licenseText" class="form-label fw-semibold mb-0">LICENSE Content</label>
+                  <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-secondary" id="sampleMitBtn">Sample MIT</button>
+                    <button type="button" class="btn btn-outline-secondary" id="sampleBslBtn">Sample BSL</button>
+                  </div>
+                </div>
+                <textarea class="form-control font-monospace" id="licenseText" rows="5" placeholder="Paste LICENSE text here..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">Analyze Compliance</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h2 class="h5 card-title mb-3">Compliance Report</h2>
+            <div id="emptyState" class="text-muted py-5 text-center">
+              Submit repository details on the left to generate a compliance report and SBOM.
+            </div>
+            
+            <div id="resultSection" class="d-none">
+              <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-body-tertiary rounded">
+                <div>
+                  <div class="small text-muted">Detected License</div>
+                  <div class="fw-bold fs-5" id="detectedLicense">—</div>
+                  <div class="small" id="licenseSummary"></div>
+                </div>
+                <div class="text-end">
+                  <div class="small text-muted">Readiness Score</div>
+                  <span class="badge fs-5" id="scoreBadge">0/100</span>
+                </div>
+              </div>
+
+              <h3 class="h6 fw-semibold">Compliance Warnings</h3>
+              <ul id="warningsList" class="list-group mb-3"></ul>
+
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <h3 class="h6 fw-semibold mb-0">Generated Minimal SBOM (JSON)</h3>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="copySbomBtn">Copy JSON</button>
+              </div>
+              <pre id="sbomOutput" class="bg-dark text-light p-3 rounded small mb-0"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
